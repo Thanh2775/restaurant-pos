@@ -1,0 +1,15 @@
+# Build & dependencies
+dist
+build
+node_modules
+coverage
+
+# Lockfiles & auto-generated files
+package-lock.json
+*.min.js
+*.min.css
+
+# Environment & IDE
+.env
+.env.*
+.vscode
