@@ -1,0 +1,80 @@
+
+name: Restaurant POS - CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend - CSharpier & .NET Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: restaurant-pos-backend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore .NET tools
+        run: dotnet tool restore
+
+      - name: Check CSharpier format
+        run: dotnet csharpier check .
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build backend
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test --configuration Release --no-build --no-restore
+
+  frontend:
+    name: Frontend - Prettier, ESLint & Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: restaurant-pos-frontend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: restaurant-pos-frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check Prettier format
+        run: npm run format:check
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build frontend
+        run: npm run build
