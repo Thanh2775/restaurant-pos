@@ -4,6 +4,16 @@
 .env.*
 !.env.example
 
+# ========================================
+# Codex - Local AI configuration
+# ========================================
+.codex/
+.agents/
+AGENTS.md
+
+# Nested Codex instructions
+**/AGENTS.md
+
 # Backend - .NET
 **/bin/
 **/obj/
