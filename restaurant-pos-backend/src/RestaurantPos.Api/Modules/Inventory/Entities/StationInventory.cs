@@ -1,7 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using RestaurantPos.Api.Modules.Menu.Entities;
-using RestaurantPos.Api.Modules.Orders.Entities;
 using RestaurantPos.Api.Shared.Enums;
 
 namespace RestaurantPos.Api.Modules.Inventory.Entities;

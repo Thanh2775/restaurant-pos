@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using RestaurantPos.Api.Modules.Users.Entities;
 
 namespace RestaurantPos.Api.Modules.Roles.Entities;
 
