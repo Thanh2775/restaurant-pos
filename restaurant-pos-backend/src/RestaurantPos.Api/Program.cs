@@ -3,17 +3,23 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using RestaurantPos.Api.Infrastructure.Persistence;
+using RestaurantPos.Api.Modules.Users.Repositories;
+using RestaurantPos.Api.Modules.Users.Services;
+using RestaurantPos.Api.Shared.Exceptions;
+using RestaurantPos.Api.Shared.Settings;
 using Scalar.AspNetCore;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --- PHẦN 1: ĐĂNG KÝ SERVICES VÀO DI CONTAINER (Tương đương @Bean) ---
-
+// 1. Controllers và OpenAPI
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-// 1. PostgreSQL + EF Core
+// 2. Admin settings
+builder.Services.Configure<AdminSettings>(builder.Configuration.GetSection("Admin"));
+
+// 3. PostgreSQL + EF Core
 var dbConnection = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Missing 'DefaultConnection'.");
 
@@ -21,7 +27,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(dbConnection).UseSnakeCaseNamingConvention()
 );
 
-// 2. Redis (Dùng cho Distributed Lock, Cache, Trạng thái tạm)
+// 4. Redis
 var redisConnection = builder.Configuration.GetConnectionString("Redis")
     ?? throw new InvalidOperationException("Missing 'Redis' connection string.");
 
@@ -35,8 +41,9 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.InstanceName = "RestaurantPos:";
 });
 
-// 3. JWT Authentication (Hỗ trợ cả REST Header và SignalR Query Token)
+// 5. JWT Authentication
 var jwtSection = builder.Configuration.GetSection("Jwt");
+
 var secretKey = Encoding.UTF8.GetBytes(
     jwtSection["SecretKey"] ?? throw new InvalidOperationException("Missing 'Jwt:SecretKey'.")
 );
@@ -62,6 +69,7 @@ builder
             OnMessageReceived = context =>
             {
                 var accessToken = context.Request.Query["access_token"];
+
                 if (
                     !string.IsNullOrEmpty(accessToken)
                     && context.HttpContext.Request.Path.StartsWithSegments("/hubs")
@@ -77,9 +85,10 @@ builder
 
 builder.Services.AddAuthorization();
 
-// 4. SignalR cho bếp (KDS) & CORS cho React
+// 6. SignalR
 builder.Services.AddSignalR();
 
+// 7. CORS
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? ["http://localhost:5173"];
 
@@ -91,32 +100,51 @@ builder.Services.AddCors(options =>
     });
 });
 
-// 5. Run migration
+// 8. Repositories và Services
+builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<UserService>();
+
+// 9. Application initializer
+builder.Services.AddScoped<ApplicationInit>();
+
+// 10. Global exception handler
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+// 11. Global exception handling
+app.UseExceptionHandler();
+
+// 12. Database migration
 DatabaseMigrator.Migrate(dbConnection);
 
-// --- PHẦN 2: HTTP REQUEST PIPELINE / MIDDLEWARE (Tương đương FilterChain) ---
+// 13. Seed dữ liệu ban đầu
+using (var scope = app.Services.CreateScope())
+{
+    var initializer = scope.ServiceProvider.GetRequiredService<ApplicationInit>();
 
+    await initializer.SeedAdminAsync();
+}
+
+// 14. HTTP Request Pipeline
+app.UseHttpsRedirection();
+
+app.UseCors("FrontendPolicy");
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+// 15. Endpoints
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
-else
-{
-    app.UseHttpsRedirection();
-}
-
-app.UseCors("FrontendPolicy");
-
-app.UseAuthentication(); // Bắt buộc đứng trước UseAuthorization
-app.UseAuthorization();
 
 app.MapControllers();
 
-// Sau khi tạo KitchenHub trong Modules/Kitchen/Hubs thì mở comment dòng dưới:
+// Sau khi tạo KitchenHub:
 // app.MapHub<KitchenHub>("/hubs/kitchen");
 
 app.Run();
