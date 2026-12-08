@@ -1,8 +1,7 @@
-using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using RestaurantPos.Api.Infrastructure.Persistence;
+using RestaurantPos.Api.Infrastructure.Security;
+using RestaurantPos.Api.Modules.Auth.Services;
 using RestaurantPos.Api.Modules.Users.Repositories;
 using RestaurantPos.Api.Modules.Users.Services;
 using RestaurantPos.Api.Shared.Exceptions;
@@ -41,49 +40,8 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.InstanceName = "RestaurantPos:";
 });
 
-// 5. JWT Authentication
-var jwtSection = builder.Configuration.GetSection("Jwt");
-
-var secretKey = Encoding.UTF8.GetBytes(
-    jwtSection["SecretKey"] ?? throw new InvalidOperationException("Missing 'Jwt:SecretKey'.")
-);
-
-builder
-    .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtSection["Issuer"],
-            ValidAudience = jwtSection["Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(secretKey),
-            ClockSkew = TimeSpan.Zero,
-        };
-
-        options.Events = new JwtBearerEvents
-        {
-            OnMessageReceived = context =>
-            {
-                var accessToken = context.Request.Query["access_token"];
-
-                if (
-                    !string.IsNullOrEmpty(accessToken)
-                    && context.HttpContext.Request.Path.StartsWithSegments("/hubs")
-                )
-                {
-                    context.Token = accessToken;
-                }
-
-                return Task.CompletedTask;
-            },
-        };
-    });
-
-builder.Services.AddAuthorization();
+// 5. JWT Authentication Security
+builder.Services.AddSecurityConfiguration(builder.Configuration);
 
 // 6. SignalR
 builder.Services.AddSignalR();
@@ -103,6 +61,9 @@ builder.Services.AddCors(options =>
 // 8. Repositories và Services
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<SessionService>();
 
 // 9. Application initializer
 builder.Services.AddScoped<ApplicationInit>();

@@ -19,9 +19,25 @@ public class UserRepository
         return await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
     }
 
+    public async Task<User?> GetByIdWithRolesAsync(long id)
+    {
+        return await _context
+            .Users.Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
+            .FirstOrDefaultAsync(u => u.Id == id);
+    }
+
     public async Task<User?> GetByEmailAsync(string email)
     {
         return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+    }
+
+    public async Task<User?> GetByEmailWithRolesAsync(string email)
+    {
+        return await _context
+            .Users.Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
+            .FirstOrDefaultAsync(u => u.Email == email);
     }
 
     public async Task<bool> ExistsByEmailAsync(string email)

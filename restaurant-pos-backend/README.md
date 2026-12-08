@@ -4,51 +4,102 @@ Dự án được tổ chức theo kiến trúc **Modular Monolith** trên nền
 
 ```text
 restaurant-pos-backend/
-└── src/
-    └── RestaurantPos.Api/
-        ├── Infrastructure/
-        │   ├── Persistence/
-        │   │   ├── Configurations/
-        │   │   ├── Migrations/
-        │   │   │   └── Scripts/
-        │   │   │       └── V001__init_schema.sql
-        │   │   ├── AppDbContext.cs
-        │   │   └── DatabaseMigrator.cs
-        │   ├── Redis/
-        │   └── Services/
-        ├── Modules/
-        │   ├── Analytics/
-        │   ├── Auth/
-        │   ├── Billing/
-        │   ├── Inventory/
-        │   ├── Kitchen/
-        │   ├── Menu/
-        │   ├── Orders/
-        │   ├── Roles/
-        │   ├── Tables/
-        │   └── Users/
-        │       ├── Controllers/
-        │       ├── DTOs/
-        │       ├── Entities/
-        │       └── Services/
-        ├── Properties/
-        │   └── launchSettings.json
-        ├── Shared/
-        │   ├── Configurations/
-        │   ├── Constants/
-        │   ├── DTOs/
-        │   ├── Enums/
-        │   ├── Exceptions/
-        │   ├── Extensions/
-        │   ├── Middleware/
-        │   ├── Responses/
-        │   └── Validators/
-        ├── appsettings.json
-        ├── appsettings.Development.json
-        ├── appsettings.Production.json
-        ├── Program.cs
-        ├── RestaurantPos.Api.csproj
-        └── RestaurantPos.Api.http
+├── src/
+│   └── RestaurantPos.Api/
+│       ├── Infrastructure/
+│       │   ├── Persistence/
+│       │   │   ├── Configurations/
+│       │   │   │   ├── BillConfiguration.cs
+│       │   │   │   ├── BillItemConfiguration.cs
+│       │   │   │   ├── DiningSessionConfiguration.cs
+│       │   │   │   ├── IngredientConfiguration.cs
+│       │   │   │   ├── MenuCategoryConfiguration.cs
+│       │   │   │   ├── MenuItemConfiguration.cs
+│       │   │   │   ├── MenuItemIngredientConfiguration.cs
+│       │   │   │   ├── MenuItemModifierGroupConfiguration.cs
+│       │   │   │   ├── ModifierOptionConfiguration.cs
+│       │   │   │   ├── OrderConfiguration.cs
+│       │   │   │   ├── OrderItemConfiguration.cs
+│       │   │   │   ├── OrderItemIngredientConfiguration.cs
+│       │   │   │   ├── OrderItemModifierConfiguration.cs
+│       │   │   │   ├── PaymentConfiguration.cs
+│       │   │   │   ├── PermissionConfiguration.cs
+│       │   │   │   ├── RestaurantTableConfiguration.cs
+│       │   │   │   ├── RoleConfiguration.cs
+│       │   │   │   ├── RolePermissionConfiguration.cs
+│       │   │   │   ├── StationInventoryConfiguration.cs
+│       │   │   │   ├── UserConfiguration.cs
+│       │   │   │   └── UserRoleConfiguration.cs
+│       │   │   ├── Migrations/
+│       │   │   │   └── Scripts/
+│       │   │   │       └── V001__init_schema.sql
+│       │   │   ├── AppDbContext.cs
+│       │   │   ├── ApplicationInit.cs
+│       │   │   └── DatabaseMigrator.cs
+│       │   ├── Redis/
+│       │   ├── Security/
+│       │   └── Services/
+│       ├── Modules/
+│       │   ├── Analytics/
+│       │   ├── Auth/
+│       │   ├── Billing/
+│       │   ├── Inventory/
+│       │   ├── Kitchen/
+│       │   ├── Menu/
+│       │   ├── Orders/
+│       │   ├── Roles/
+│       │   ├── Tables/
+│       │   └── Users/
+│       │       ├── Controllers/
+│       │       │   └── UserController.cs
+│       │       ├── DTOs/
+│       │       │   ├── CreateUserRequest.cs
+│       │       │   ├── UpdateUserRequest.cs
+│       │       │   ├── UserRequest.cs
+│       │       │   └── UserResponse.cs
+│       │       ├── Entities/
+│       │       │   └── User.cs
+│       │       ├── Enum/
+│       │       │   └── StaffStatus.cs
+│       │       ├── Exceptions/
+│       │       │   └── UserErrorCodes.cs
+│       │       ├── Repositories/
+│       │       │   └── UserRepository.cs
+│       │       └── Services/
+│       │           └── UserService.cs
+│       ├── Properties/
+│       │   └── launchSettings.json
+│       ├── Shared/
+│       │   ├── Configurations/
+│       │   ├── DTOs/
+│       │   │   ├── ApiResponse.cs
+│       │   │   └── PaginatedResponse.cs
+│       │   ├── Enums/
+│       │   │   └── KitchenStationType.cs
+│       │   ├── Exceptions/
+│       │   │   ├── AppException.cs
+│       │   │   ├── ErrorCode.cs
+│       │   │   ├── GlobalExceptionHandler.cs
+│       │   │   └── IErrorCode.cs
+│       │   ├── Extensions/
+│       │   ├── Settings/
+│       │   │   └── AdminSettings.cs
+│       │   └── Validators/
+│       ├── appsettings.json
+│       ├── appsettings.Development.json
+│       ├── appsettings.Production.json
+│       ├── Program.cs
+│       ├── RestaurantPos.Api.csproj
+│       └── RestaurantPos.Api.http
+├── tests/
+├── .csharpierignore
+├── .editorconfig
+├── .gitignore
+├── AGENTS.md
+├── Directory.Build.props
+├── dotnet-tools.json
+├── README.md
+└── RestaurantPos.sln
 ```
 
 ---
