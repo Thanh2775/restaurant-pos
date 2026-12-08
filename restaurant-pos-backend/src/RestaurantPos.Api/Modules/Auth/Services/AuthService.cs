@@ -17,7 +17,9 @@ public class AuthService(UserRepository users, JwtService jwt, SessionService se
             || user.Status != StaffStatus.ACTIVE
             || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash)
         )
+        {
             throw new AppException(AuthErrorCodes.INVALID_CREDENTIALS);
+        }
 
         return new AuthTokenResult
         {
@@ -31,7 +33,9 @@ public class AuthService(UserRepository users, JwtService jwt, SessionService se
         var userId = await sessions.RotateAsync(refreshToken);
         var user = await users.GetByIdWithRolesAsync(userId);
         if (user is null || user.Status != StaffStatus.ACTIVE)
+        {
             throw new AppException(AuthErrorCodes.INVALID_REFRESH_TOKEN);
+        }
 
         return new AuthTokenResult
         {

@@ -22,7 +22,9 @@ public class ApplicationInit
         var existingAdmin = await _userRepository.GetByEmailAsync(_adminSettings.Email);
 
         if (existingAdmin != null)
+        {
             return;
+        }
 
         var admin = new User
         {

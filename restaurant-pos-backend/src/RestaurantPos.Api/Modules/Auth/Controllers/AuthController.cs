@@ -73,7 +73,9 @@ public class AuthController(AuthService authService, IWebHostEnvironment environ
         var refreshToken = Request.Cookies["refreshToken"];
 
         if (!string.IsNullOrEmpty(refreshToken))
+        {
             await authService.LogoutAsync(refreshToken);
+        }
 
         Response.Cookies.Delete(
             "refreshToken",

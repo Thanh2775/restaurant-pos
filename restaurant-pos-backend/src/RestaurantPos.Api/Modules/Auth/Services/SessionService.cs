@@ -23,12 +23,16 @@ public class SessionService(IConnectionMultiplexer redis, IConfiguration configu
     public async Task<long> RotateAsync(string token)
     {
         if (string.IsNullOrWhiteSpace(token))
+        {
             throw new AppException(AuthErrorCodes.INVALID_REFRESH_TOKEN);
+        }
 
         var value = await _database.StringGetDeleteAsync(Key(token));
 
         if (!long.TryParse(value.ToString(), out var userId))
+        {
             throw new AppException(AuthErrorCodes.INVALID_REFRESH_TOKEN);
+        }
 
         return userId;
     }
@@ -36,7 +40,9 @@ public class SessionService(IConnectionMultiplexer redis, IConfiguration configu
     public Task RevokeAsync(string token)
     {
         if (string.IsNullOrWhiteSpace(token))
+        {
             return Task.CompletedTask;
+        }
 
         return _database.KeyDeleteAsync(Key(token));
     }
