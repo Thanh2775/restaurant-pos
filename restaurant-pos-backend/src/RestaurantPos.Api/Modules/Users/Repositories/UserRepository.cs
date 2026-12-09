@@ -45,9 +45,9 @@ public class UserRepository
         return await _context.Users.AnyAsync(u => u.Email == email);
     }
 
-    public async Task AddAsync(User user)
+    public void Add(User user)
     {
-        await _context.Users.AddAsync(user);
+        _context.Users.Add(user);
     }
 
     public async Task SaveChangesAsync()
@@ -81,6 +81,8 @@ public class UserRepository
         var totalItems = await query.LongCountAsync();
 
         var data = await query
+            .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
             .OrderBy(u => u.Id)
             .Skip((request.Page - 1) * request.Size)
             .Take(request.Size)

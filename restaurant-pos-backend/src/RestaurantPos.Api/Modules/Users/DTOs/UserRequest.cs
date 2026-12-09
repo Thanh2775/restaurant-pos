@@ -1,16 +1,13 @@
 ﻿using RestaurantPos.Api.Modules.Users.Enum;
+using RestaurantPos.Api.Shared.DTOs;
 
 namespace RestaurantPos.Api.Modules.Users.DTOs;
 
-public class UserRequest
+public class UserRequest : PaginationRequest
 {
     public string? FullName { get; set; }
 
     public string? Phone { get; set; }
 
     public StaffStatus? Status { get; set; }
-
-    public int Page { get; set; } = 1;
-
-    public int Size { get; set; } = 10;
 }

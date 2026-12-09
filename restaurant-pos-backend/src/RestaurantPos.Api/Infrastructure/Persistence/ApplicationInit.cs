@@ -40,7 +40,7 @@ public class ApplicationInit
             workFactor: 12
         );
 
-        await _userRepository.AddAsync(admin);
+        _userRepository.Add(admin);
         await _userRepository.SaveChangesAsync();
     }
 }
