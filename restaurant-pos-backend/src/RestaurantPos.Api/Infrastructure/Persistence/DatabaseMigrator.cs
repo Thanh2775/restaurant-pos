@@ -15,6 +15,7 @@ public static class DatabaseMigrator
                 name.Contains(".Migrations.Scripts.")
             )
             .WithTransactionPerScript()
+            .WithVariablesDisabled()
             .JournalToPostgresqlTable("public", "schema_versions") // ~ flyway_schema_history
             .LogToConsole()
             .Build();

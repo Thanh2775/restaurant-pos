@@ -10,8 +10,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     public void Configure(EntityTypeBuilder<User> builder)
     {
         // Unique indexes
-        builder.HasIndex(u => u.Username).IsUnique();
-
         builder.HasIndex(u => u.Email).IsUnique();
 
         // Enum conversions
