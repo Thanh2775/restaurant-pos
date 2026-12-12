@@ -19,7 +19,9 @@ public class ApplicationInit
 
     public async Task SeedAdminAsync()
     {
-        var existingAdmin = await _userRepository.GetByEmailAsync(_adminSettings.Email);
+        var existingAdmin = await _userRepository.GetByEmailWithRolesStatusAsync(
+            _adminSettings.Email
+        );
 
         if (existingAdmin != null)
         {

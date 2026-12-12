@@ -26,6 +26,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(30)
             .IsRequired(false);
 
+        builder.Property(u => u.IsDeleted).IsRequired().HasDefaultValue(false);
+
         builder.Property(u => u.CreatedAt).HasDefaultValueSql("NOW()");
 
         builder.Property(u => u.UpdatedAt).HasDefaultValueSql("NOW()");

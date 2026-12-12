@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using RestaurantPos.Api.Infrastructure.Persistence;
 using RestaurantPos.Api.Infrastructure.Security;
@@ -14,7 +15,12 @@ using StackExchange.Redis;
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. Controllers và OpenAPI
-builder.Services.AddControllers();
+builder
+    .Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 builder.Services.AddOpenApi();
 
 // 2. Admin settings

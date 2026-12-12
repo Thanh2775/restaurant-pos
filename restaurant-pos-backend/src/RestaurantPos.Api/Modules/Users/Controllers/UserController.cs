@@ -56,4 +56,33 @@ public class UserController(UserService userService) : ControllerBase
 
         return Ok(ApiResponse<UserResponse>.Success(result, "User updated successfully."));
     }
+
+    [Authorize(Roles = "ADMIN")]
+    [HttpGet("stats")]
+    public async Task<ActionResult<ApiResponse<UserStatsResponse>>> GetUserStats()
+    {
+        var result = await userService.GetUserStatsAsync();
+        return Ok(ApiResponse<UserStatsResponse>.Success(result, "User stats successfully.", 200));
+    }
+
+    [Authorize(Roles = "ADMIN")]
+    [HttpPatch("{id:long}/status")]
+    public async Task<ActionResult<ApiResponse<UserResponse>>> UpdateUserStatus(
+        long id,
+        [FromBody] UpdateUserStatusRequest request
+    )
+    {
+        var result = await userService.UpdateUserStatusAsync(id, request.Status);
+
+        return Ok(ApiResponse<UserResponse>.Success(result, "User status updated successfully."));
+    }
+
+    [Authorize(Roles = "ADMIN")]
+    [HttpDelete("{id:long}")]
+    public async Task<ActionResult<ApiResponse<UserResponse>>> DeleteUser(long id)
+    {
+        var result = await userService.DeleteUserAsync(id);
+
+        return Ok(ApiResponse<UserResponse>.Success(result, "User status deleted successfully."));
+    }
 }

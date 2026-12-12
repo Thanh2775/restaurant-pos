@@ -10,4 +10,6 @@ public class UserRequest : PaginationRequest
     public string? Phone { get; set; }
 
     public StaffStatus? Status { get; set; }
+
+    public string? RoleCode { get; set; }
 }
