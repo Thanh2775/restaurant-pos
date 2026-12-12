@@ -22,4 +22,10 @@ public static class UserErrorCodes
         "User account is inactive.",
         HttpStatusCode.Forbidden
     );
+
+    public static readonly IErrorCode USER_UPDATED_INVALID = new ErrorCode(
+        1104,
+        "User CUSTOMER cannot be updated.",
+        HttpStatusCode.Forbidden
+    );
 }

@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
+using RestaurantPos.Api.Shared.DTOs;
 
 namespace RestaurantPos.Api.Infrastructure.Security;
 
@@ -44,9 +45,36 @@ public static class SecurityConfiguration
                     ClockSkew = TimeSpan.Zero,
                 };
 
-                // Dành cho SignalR khi sau này sử dụng JWT qua query string.
+                // Cấu hnh 401,403
                 options.Events = new JwtBearerEvents
                 {
+                    OnChallenge = async context =>
+                    {
+                        context.HandleResponse();
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                        context.Response.ContentType = "application/json";
+
+                        var response = new ApiResponse<string>
+                        {
+                            Code = 401,
+                            Message = "Bạn chưa xác thực hoặc phiên đăng nhập đã hết hạn.",
+                            Result = null,
+                        };
+                        await context.Response.WriteAsJsonAsync(response);
+                    },
+                    OnForbidden = async context =>
+                    {
+                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                        context.Response.ContentType = "application/json";
+
+                        var response = new ApiResponse<string>
+                        {
+                            Code = 403,
+                            Message = "Bạn không có quyền thực hiện thao tác này.",
+                            Result = null,
+                        };
+                        await context.Response.WriteAsJsonAsync(response);
+                    },
                     OnMessageReceived = context =>
                     {
                         var accessToken = context.Request.Query["access_token"];

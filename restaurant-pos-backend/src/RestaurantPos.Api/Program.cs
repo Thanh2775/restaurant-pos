@@ -1,7 +1,10 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using RestaurantPos.Api.Infrastructure.Persistence;
 using RestaurantPos.Api.Infrastructure.Security;
 using RestaurantPos.Api.Modules.Auth.Services;
+using RestaurantPos.Api.Modules.Roles.Repositories;
+using RestaurantPos.Api.Modules.Roles.Services;
 using RestaurantPos.Api.Modules.Users.Repositories;
 using RestaurantPos.Api.Modules.Users.Services;
 using RestaurantPos.Api.Shared.Exceptions;
@@ -12,7 +15,12 @@ using StackExchange.Redis;
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. Controllers và OpenAPI
-builder.Services.AddControllers();
+builder
+    .Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 builder.Services.AddOpenApi();
 
 // 2. Admin settings
@@ -59,6 +67,8 @@ builder.Services.AddCors(options =>
 });
 
 // 8. Repositories và Services
+builder.Services.AddScoped<RoleRepository>();
+builder.Services.AddScoped<RoleService>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<AuthService>();

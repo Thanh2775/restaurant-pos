@@ -11,7 +11,7 @@ public class AuthService(UserRepository users, JwtService jwt, SessionService se
 {
     public async Task<AuthTokenResult> LoginAsync(LoginRequest request)
     {
-        var user = await users.GetByEmailWithRolesAsync(request.Email.Trim());
+        var user = await users.GetByEmailWithRolesStatusAsync(request.Email.Trim());
         if (
             user is null
             || user.Status != StaffStatus.ACTIVE

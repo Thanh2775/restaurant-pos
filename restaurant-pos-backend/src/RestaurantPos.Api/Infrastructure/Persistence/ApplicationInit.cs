@@ -19,7 +19,9 @@ public class ApplicationInit
 
     public async Task SeedAdminAsync()
     {
-        var existingAdmin = await _userRepository.GetByEmailAsync(_adminSettings.Email);
+        var existingAdmin = await _userRepository.GetByEmailWithRolesStatusAsync(
+            _adminSettings.Email
+        );
 
         if (existingAdmin != null)
         {
@@ -40,7 +42,7 @@ public class ApplicationInit
             workFactor: 12
         );
 
-        await _userRepository.AddAsync(admin);
+        _userRepository.Add(admin);
         await _userRepository.SaveChangesAsync();
     }
 }

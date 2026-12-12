@@ -1,12 +1,24 @@
-﻿namespace RestaurantPos.Api.Modules.Users.DTOs;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace RestaurantPos.Api.Modules.Users.DTOs;
 
 public class CreateUserRequest
 {
-    public string? Email { get; set; }
+    [EmailAddress]
+    public string? Email { get; set; } = string.Empty;
 
-    public string Password { get; set; } = string.Empty;
+    [MinLength(6)]
+    public string? Password { get; set; } = string.Empty;
 
+    [Required]
+    [StringLength(100, MinimumLength = 2)]
     public string FullName { get; set; } = string.Empty;
 
+    [Phone]
+    [MaxLength(30)]
     public string? Phone { get; set; }
+
+    [Required]
+    [MinLength(1)]
+    public List<long> RoleIds { get; set; } = [];
 }

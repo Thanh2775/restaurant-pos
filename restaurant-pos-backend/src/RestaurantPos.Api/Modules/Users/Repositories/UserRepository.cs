@@ -2,6 +2,7 @@
 using RestaurantPos.Api.Infrastructure.Persistence;
 using RestaurantPos.Api.Modules.Users.DTOs;
 using RestaurantPos.Api.Modules.Users.Entities;
+using RestaurantPos.Api.Modules.Users.Enum;
 
 namespace RestaurantPos.Api.Modules.Users.Repositories;
 
@@ -16,7 +17,7 @@ public class UserRepository
 
     public async Task<User?> GetByIdAsync(long id)
     {
-        return await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
+        return await _context.Users.FirstOrDefaultAsync(u => u.Id == id && !u.IsDeleted);
     }
 
     public async Task<User?> GetByIdWithRolesAsync(long id)
@@ -24,20 +25,18 @@ public class UserRepository
         return await _context
             .Users.Include(u => u.UserRoles)
                 .ThenInclude(ur => ur.Role)
-            .FirstOrDefaultAsync(u => u.Id == id);
+            .FirstOrDefaultAsync(u => u.Id == id && !u.IsDeleted);
     }
 
-    public async Task<User?> GetByEmailAsync(string email)
-    {
-        return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-    }
-
-    public async Task<User?> GetByEmailWithRolesAsync(string email)
+    // Dùng cho login: chỉ lấy tài khoản chưa bị xóa và đang ACTIVE
+    public async Task<User?> GetByEmailWithRolesStatusAsync(string email)
     {
         return await _context
             .Users.Include(u => u.UserRoles)
                 .ThenInclude(ur => ur.Role)
-            .FirstOrDefaultAsync(u => u.Email == email);
+            .FirstOrDefaultAsync(u =>
+                u.Email == email && !u.IsDeleted && u.Status == StaffStatus.ACTIVE
+            );
     }
 
     public async Task<bool> ExistsByEmailAsync(string email)
@@ -45,9 +44,9 @@ public class UserRepository
         return await _context.Users.AnyAsync(u => u.Email == email);
     }
 
-    public async Task AddAsync(User user)
+    public void Add(User user)
     {
-        await _context.Users.AddAsync(user);
+        _context.Users.Add(user);
     }
 
     public async Task SaveChangesAsync()
@@ -57,7 +56,7 @@ public class UserRepository
 
     public async Task<(List<User> Data, long TotalItems)> GetPagedAsync(UserRequest request)
     {
-        var query = _context.Users.AsNoTracking();
+        var query = _context.Users.AsNoTracking().Where(u => !u.IsDeleted);
 
         if (!string.IsNullOrWhiteSpace(request.FullName))
         {
@@ -78,14 +77,50 @@ public class UserRepository
             query = query.Where(u => u.Status == request.Status.Value);
         }
 
+        if (!string.IsNullOrWhiteSpace(request.RoleCode))
+        {
+            var roleCode = request.RoleCode.Trim().ToUpper();
+            query = query.Where(u => u.UserRoles.Any(ur => ur.Role.Code == roleCode));
+        }
+
         var totalItems = await query.LongCountAsync();
 
         var data = await query
+            .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
             .OrderBy(u => u.Id)
             .Skip((request.Page - 1) * request.Size)
             .Take(request.Size)
             .ToListAsync();
 
         return (data, totalItems);
+    }
+
+    // thong ke user stat
+    // Thống kê số lượng người dùng
+    public async Task<UserStatsResponse> GetStatsAsync()
+    {
+        var stats = await _context
+            .Users.AsNoTracking()
+            .Select(u => new
+            {
+                u.IsDeleted,
+                // Có ít nhất 1 role khác CUSTOMER => nhân viên / tài khoản nội bộ hệ thống
+                IsSystemStaff = u.UserRoles.Any(ur => ur.Role.Code != "CUSTOMER"),
+                // Chỉ mang role CUSTOMER => khách hàng
+                IsCustomerOnly = u.UserRoles.Any(ur => ur.Role.Code == "CUSTOMER")
+                    && !u.UserRoles.Any(ur => ur.Role.Code != "CUSTOMER"),
+            })
+            .GroupBy(_ => 1)
+            .Select(g => new UserStatsResponse
+            {
+                TotalUsers = g.LongCount(x => !x.IsDeleted),
+                DeletedUsers = g.LongCount(x => x.IsDeleted),
+                CustomerUsers = g.LongCount(x => !x.IsDeleted && x.IsCustomerOnly),
+                StaffUsers = g.LongCount(x => !x.IsDeleted && x.IsSystemStaff),
+            })
+            .FirstOrDefaultAsync();
+
+        return stats ?? new UserStatsResponse();
     }
 }
