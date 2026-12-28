@@ -22,8 +22,6 @@ public class MenuItemModifierGroup
 
     public int MaxSelect { get; set; } = 1;
 
-    public int DisplayOrder { get; set; }
-
     [ForeignKey(nameof(MenuItemId))]
     public MenuItem MenuItem { get; set; } = null!;
 

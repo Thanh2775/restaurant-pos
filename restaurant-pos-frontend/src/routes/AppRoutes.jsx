@@ -5,6 +5,7 @@ import AdminProtectedRoute from './AdminProtectedRoute';
 import AdminLoginPage from '../pages/auth/AdminLoginPage';
 import RolePage from '../pages/admin/RolePage';
 import UserPage from '../pages/admin/UserPage';
+import MenuPage from '../pages/admin/MenuPage';
 // Import các page của RestaurantPOS...
 
 export default function AppRoutes() {
@@ -46,6 +47,7 @@ export default function AppRoutes() {
         <Route path="settings" element={<SettingsPage />} />*/}
         <Route path="roles" element={<RolePage />} />
         <Route path="staff" element={<UserPage />} />
+        <Route path="menu" element={<MenuPage />} />
       </Route>
 
       {/* Fallback 404 */}

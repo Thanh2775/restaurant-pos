@@ -25,31 +25,57 @@ restaurant-pos-frontend/
 ├── src/
 │   ├── assets/
 │   ├── components/
-│   │   ├── common/
-│   │   ├── feedback/
-│   │   └── ui/
+│   │   ├── ConfirmModal.jsx
+│   │   ├── Pagination.jsx
+│   │   └── Toast.jsx
 │   ├── config/
+│   │   └── constants.js
 │   ├── features/
+│   │   ├── admin/
+│   │   │   ├── roles/
+│   │   │   │   ├── components/
+│   │   │   │   ├── hooks/
+│   │   │   │   │   └── useRoles.js
+│   │   │   │   └── services/
+│   │   │   │       └── roleService.js
+│   │   │   └── users/
+│   │   │       ├── components/
+│   │   │       ├── hooks/
+│   │   │       └── services/
 │   │   ├── auth/
 │   │   ├── categories/
-│   │   ├── employees/
 │   │   ├── inventory/
-│   │   ├── kitchen/
-│   │   ├── orders/
-│   │   ├── payments/
-│   │   ├── products/
-│   │   ├── promotions/
-│   │   ├── qr-order/
-│   │   ├── reports/
-│   │   └── tables/
+│   │   └── kitchen/
 │   ├── hooks/
+│   │   ├── useCart.js
+│   │   └── useDebounce.js
 │   ├── layouts/
+│   │   ├── components/
+│   │   │   ├── AdminSidebar.jsx
+│   │   │   ├── AdminTopbar.jsx
+│   │   │   └── Footer.jsx
+│   │   ├── AdminLayout.jsx
+│   │   └── MainLayout.jsx
 │   ├── lib/
+│   │   └── axiosInstance.js
 │   ├── pages/
+│   │   ├── admin/
+│   │   │   ├── RolePage.jsx
+│   │   │   └── UserPage.jsx
+│   │   ├── auth/
+│   │   │   └── AdminLoginPage.jsx
+│   │   ├── kitchen/
+│   │   └── pos/
 │   ├── routes/
+│   │   ├── AdminProtectedRoute.jsx
+│   │   ├── AppRoutes.jsx
+│   │   └── ProtectedRoute.jsx
 │   ├── services/
+│   │   └── api.js
 │   ├── store/
+│   │   └── authStore.js
 │   ├── utils/
+│   │   └── getpages.js
 │   ├── App.css
 │   ├── App.jsx
 │   ├── index.css
@@ -58,8 +84,10 @@ restaurant-pos-frontend/
 ├── .gitignore
 ├── .prettierignore
 ├── .prettierrc
+├── AGENTS.md
 ├── eslint.config.js
 ├── index.html
+├── package-lock.json
 ├── package.json
 ├── README.md
 └── vite.config.js

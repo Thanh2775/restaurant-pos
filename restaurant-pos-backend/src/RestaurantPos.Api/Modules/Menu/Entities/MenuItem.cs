@@ -18,10 +18,6 @@ public class MenuItem
     public KitchenStationType KitchenStation { get; set; }
 
     [Required]
-    [MaxLength(50)]
-    public string ItemCode { get; set; } = string.Empty;
-
-    [Required]
     [MaxLength(180)]
     public string Name { get; set; } = string.Empty;
 

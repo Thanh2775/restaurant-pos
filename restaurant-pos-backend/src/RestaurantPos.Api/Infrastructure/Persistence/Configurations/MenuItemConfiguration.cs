@@ -8,8 +8,6 @@ public class MenuItemConfiguration : IEntityTypeConfiguration<MenuItem>
 {
     public void Configure(EntityTypeBuilder<MenuItem> builder)
     {
-        builder.HasIndex(mi => mi.ItemCode).IsUnique();
-
         builder.Property(mi => mi.IsAvailable).HasDefaultValue(true);
 
         builder.Property(mi => mi.DisplayOrder).HasDefaultValue(0);
