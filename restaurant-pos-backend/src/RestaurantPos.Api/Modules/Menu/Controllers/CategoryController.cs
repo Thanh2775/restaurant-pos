@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using RestaurantPos.Api.Modules.Menu.DTOs.Categories;
 using RestaurantPos.Api.Modules.Menu.Services;
+using RestaurantPos.Api.Shared.DTOs;
 
 namespace RestaurantPos.Api.Modules.Menu.Controllers;
 
@@ -9,54 +10,78 @@ namespace RestaurantPos.Api.Modules.Menu.Controllers;
 [Route("api/categories")]
 public class CategoryController(CategoryService categoryService) : ControllerBase
 {
-    // Admin, Staff, hoặc màn hình POS/QR đều có thể gọi để lấy danh sách
-    // (POS/QR truyền query ?isActive=true&size=100)
     [HttpGet]
-    public async Task<IActionResult> GetPaged([FromQuery] CategorySearchRequest request)
+    public async Task<ActionResult<ApiResponse<PaginatedResponse<CategoryResponse>>>> GetPaged(
+        [FromQuery] CategorySearchRequest request
+    )
     {
         var result = await categoryService.GetPagedAsync(request);
-        return Ok(result);
+
+        return Ok(
+            ApiResponse<PaginatedResponse<CategoryResponse>>.Success(
+                result,
+                "Categories retrieved successfully."
+            )
+        );
     }
 
     [HttpGet("{id:long}")]
-    public async Task<IActionResult> GetById(long id)
+    public async Task<ActionResult<ApiResponse<CategoryResponse>>> GetById(long id)
     {
         var result = await categoryService.GetByIdAsync(id);
-        return Ok(result);
+
+        return Ok(
+            ApiResponse<CategoryResponse>.Success(result, "Category retrieved successfully.")
+        );
     }
 
     [HttpPost]
-    [Authorize(Roles = "ADMIN")] // Hoặc [Authorize(Roles = "ADMIN")] tùy cách cấu hình RBAC của bạn
-    public async Task<IActionResult> Create([FromBody] CategoryRequest request)
+    [Authorize(Roles = "ADMIN")]
+    public async Task<ActionResult<ApiResponse<CategoryResponse>>> Create(
+        [FromBody] CategoryRequest request
+    )
     {
         var result = await categoryService.CreateAsync(request);
-        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = result.Id },
+            ApiResponse<CategoryResponse>.Success(result, "Category created successfully.")
+        );
     }
 
     [HttpPut("{id:long}")]
-    [Authorize(Roles = "ADMIN")] // Hoặc [Authorize(Roles = "ADMIN")] tùy cách cấu hình RBAC của bạn
-    public async Task<IActionResult> Update(long id, [FromBody] CategoryRequest request)
+    [Authorize(Roles = "ADMIN")]
+    public async Task<ActionResult<ApiResponse<CategoryResponse>>> Update(
+        long id,
+        [FromBody] CategoryRequest request
+    )
     {
         var result = await categoryService.UpdateAsync(id, request);
-        return Ok(result);
+
+        return Ok(ApiResponse<CategoryResponse>.Success(result, "Category updated successfully."));
     }
 
     [HttpPatch("{id:long}/status")]
-    [Authorize(Roles = "ADMIN")] // Hoặc [Authorize(Roles = "ADMIN")] tùy cách cấu hình RBAC của bạn
-    public async Task<IActionResult> UpdateStatus(
+    [Authorize(Roles = "ADMIN")]
+    public async Task<ActionResult<ApiResponse<CategoryResponse>>> UpdateStatus(
         long id,
         [FromBody] UpdateCategoryStatusRequest request
     )
     {
         var result = await categoryService.UpdateStatusAsync(id, request);
-        return Ok(result);
+
+        return Ok(
+            ApiResponse<CategoryResponse>.Success(result, "Category status updated successfully.")
+        );
     }
 
     [HttpDelete("{id:long}")]
-    [Authorize(Roles = "ADMIN")] // Hoặc [Authorize(Roles = "ADMIN")] tùy cách cấu hình RBAC của bạn
-    public async Task<IActionResult> Delete(long id)
+    [Authorize(Roles = "ADMIN")]
+    public async Task<ActionResult<ApiResponse<object?>>> Delete(long id)
     {
         await categoryService.DeleteAsync(id);
-        return NoContent();
+
+        return Ok(ApiResponse<object?>.Success(null, "Category deleted successfully."));
     }
 }

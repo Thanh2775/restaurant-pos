@@ -13,7 +13,5 @@ public class MenuItemModifierGroupConfiguration : IEntityTypeConfiguration<MenuI
         builder.Property(mg => mg.MinSelect).HasDefaultValue(0);
 
         builder.Property(mg => mg.MaxSelect).HasDefaultValue(1);
-
-        builder.Property(mg => mg.DisplayOrder).HasDefaultValue(0);
     }
 }

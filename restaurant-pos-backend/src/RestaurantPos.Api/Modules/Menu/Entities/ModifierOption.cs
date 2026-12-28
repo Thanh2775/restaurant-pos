@@ -23,8 +23,6 @@ public class ModifierOption
 
     public bool IsAvailable { get; set; } = true;
 
-    public int DisplayOrder { get; set; }
-
     public long? IngredientId { get; set; }
 
     [Column(TypeName = "numeric(14,3)")]

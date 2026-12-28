@@ -11,7 +11,5 @@ public class ModifierOptionConfiguration : IEntityTypeConfiguration<ModifierOpti
         builder.Property(mo => mo.AdditionalPrice).HasDefaultValue(0m);
 
         builder.Property(mo => mo.IsAvailable).HasDefaultValue(true);
-
-        builder.Property(mo => mo.DisplayOrder).HasDefaultValue(0);
     }
 }
